@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+// Basic app setup with MaterialApp
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Tic Tac Toe',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: const TicTacToeGame(),
+    );
+  }
+}
+
+class TicTacToeGame extends StatefulWidget {
+  const TicTacToeGame({super.key});
+
+  @override
+  State<TicTacToeGame> createState() => _TicTacToeGameState();
+}
+
+class _TicTacToeGameState extends State<TicTacToeGame> {
+  // 3x3 board, initialized empty
+  List<List<String>> board = List.generate(3, (_) => List.generate(3, (_) => ''));
+
+  // Track current player: X starts first
+  String currentPlayer = 'X';
+
+  // Track the result text (if game is over)
+  String result = '';
+
+  // When user taps a cell
+  void _handleTap(int row, int col) {
+    // Only proceed if cell is empty & game not finished
+    if (board[row][col] == '' && result == '') {
+      setState(() {
+        board[row][col] = currentPlayer;
+
+        if (_checkWinner(row, col)) {
+          result = '$currentPlayer wins!';
+        } else if (_isDraw()) {
+          result = 'It\'s a Draw!';
+        } else {
+          // Switch turns
+          currentPlayer = currentPlayer == 'X' ? 'O' : 'X';
+        }
+      });
+    }
+  }
+
+  // Check if all cells are filled (draw)
+  bool _isDraw() {
+    for (var row in board) {
+      for (var cell in row) {
+        if (cell == '') return false;
+      }
+    }
+    return true;
+  }
+
+  // Check for a win (row, column, diagonals)
+  bool _checkWinner(int row, int col) {
+    String player = board[row][col];
+
+    // Check row
+    if (board[row].every((cell) => cell == player)) return true;
+
+    // Check column
+    if (board.every((r) => r[col] == player)) return true;
+
+    // Check main diagonal
+    if (row == col && List.generate(3, (i) => board[i][i]).every((cell) => cell == player)) return true;
+
+    // Check anti-diagonal
+    if (row + col == 2 && List.generate(3, (i) => bo
